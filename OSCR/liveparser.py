@@ -231,7 +231,8 @@ class LiveParser():
                                 'kills': 0,
                                 'deaths': 0
                             }
-                            if not is_heal and line_data[5] != '*':
+                            if (not is_heal and line_data[5] != '*'
+                                    and attacker_id != target_id):
                                 self._players[attacker_id]['combat_start'] = timestamp
                     if line_data[3] == '*' and line_data[5] == '*':
                         pass
@@ -239,16 +240,22 @@ class LiveParser():
                         with self._lock:
                             self._players[attacker_id]['heal'] += magnitude
                     else:
-                        if self._players[attacker_id]['combat_start'] is None:
-                            with self._lock:
-                                self._players[attacker_id]['combat_start'] = timestamp
                         with self._lock:
-                            self._players[attacker_id]['combat_end'] = timestamp
                             self._players[attacker_id]['damage'] += magnitude
                             self._players[attacker_id]['damage_buffer'] += magnitude
                             self._players[attacker_id]['base_damage_buffer'] += magnitude2
                             if is_kill:
                                 self._players[attacker_id]['kills'] += 1
+                        # Self-damage does not affect combat time, same as in the offline
+                        # parser (see parser.py). Own pets exploding on their owner after
+                        # the fight is over would otherwise stretch the owner's combat
+                        # time and deflate their DPS.
+                        if attacker_id != target_id:
+                            if self._players[attacker_id]['combat_start'] is None:
+                                with self._lock:
+                                    self._players[attacker_id]['combat_start'] = timestamp
+                            with self._lock:
+                                self._players[attacker_id]['combat_end'] = timestamp
                 if player_attacked and not is_shield:
                     if target_id not in self._players:
                         with self._lock:
