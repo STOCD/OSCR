@@ -21,7 +21,7 @@ def _f(*args, **kwargs):
 
 class OSCR:
 
-    __version__ = '11.0.0'
+    __version__ = '11.0.1'
 
     def __init__(self, log_path: str = '', settings: dict = None):
         self.log_path = log_path

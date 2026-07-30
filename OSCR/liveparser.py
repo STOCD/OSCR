@@ -173,6 +173,9 @@ class LiveParser():
         Analyzes the log continuously until LiveParser.stop() is called. Clears existing data first
         when called.
         """
+        if self.log_path is None:
+            self.stop()
+            return
         with self._lock:
             self._players = dict()
         self._reset = False
@@ -233,7 +236,7 @@ class LiveParser():
                             }
                             if not is_heal and line_data[5] != '*':
                                 self._players[attacker_id]['combat_start'] = timestamp
-                    if line_data[3] == '*' and line_data[5] == '*':
+                    if line_data[3] == '*' and line_data[5] == '*' or line_data[1] == line_data[5]:
                         pass
                     elif is_heal:
                         with self._lock:
